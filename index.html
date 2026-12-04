@@ -363,7 +363,14 @@
       display: flex;
       justify-content: center;
       align-items: center;
+      position: relative;
       transition: transform 0.04s;
+    }
+
+    .pill-btn::before {
+      content: '';
+      position: absolute;
+      inset: -14px -18px;
     }
 
     .pill-btn:active,
@@ -1253,7 +1260,7 @@
 
     function bindButton(id, action) {
       const btn = document.getElementById(id);
-      if (!btn) return;
+      if (!btn) return null;
 
       const trigger = (e) => {
         e.preventDefault();
@@ -1263,14 +1270,39 @@
       };
 
       btn.addEventListener('pointerdown', trigger);
+      return { btn, trigger };
     }
 
-    bindButton('key-up', () => queueDirection(0, -1));
-    bindButton('key-down', () => queueDirection(0, 1));
-    bindButton('key-left', () => queueDirection(-1, 0));
-    bindButton('key-right', () => queueDirection(1, 0));
+    const dpadButtons = [
+      bindButton('key-up', () => queueDirection(0, -1)),
+      bindButton('key-down', () => queueDirection(0, 1)),
+      bindButton('key-left', () => queueDirection(-1, 0)),
+      bindButton('key-right', () => queueDirection(1, 0)),
+    ].filter(Boolean);
     bindButton('btn-pause', () => togglePause());
     bindButton('btn-home', () => goHome());
+
+    // Invisible D-Pad hitbox: route taps in dead zones (corners, gaps, margins) to the nearest arrow
+    const keypadDeck = document.querySelector('.keypad-deck');
+    if (keypadDeck && dpadButtons.length) {
+      keypadDeck.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.dpad-btn, .pill-btn, .bottom-actions')) return;
+
+        let nearest = null;
+        let minDist = Infinity;
+        for (const item of dpadButtons) {
+          const rect = item.btn.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+          if (dist < minDist) {
+            minDist = dist;
+            nearest = item;
+          }
+        }
+        if (nearest) nearest.trigger(e);
+      });
+    }
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
