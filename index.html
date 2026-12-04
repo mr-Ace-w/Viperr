@@ -307,12 +307,12 @@
       padding: 4px 4px 2px 4px;
     }
 
-    /* Cross D-Pad Grid (+15% then +20% = 1.38x original size) */
+    /* Cross D-Pad Grid (+40% larger & closer together) */
     .dpad-grid {
       display: grid;
-      grid-template-columns: repeat(3, clamp(88px, 26.22vw, 108px));
-      grid-template-rows: repeat(3, clamp(80px, 23.46vw, 100px));
-      gap: 4px;
+      grid-template-columns: repeat(3, clamp(104px, 31vw, 126px));
+      grid-template-rows: repeat(3, clamp(94px, 28vw, 116px));
+      gap: 0px;
       justify-content: center;
       align-items: center;
       margin: auto 0;
@@ -353,9 +353,10 @@
       gap: 16px;
     }
 
+    /* Pause & Home buttons (-30% smaller) */
     .pill-btn {
-      width: clamp(112px, 34vw, 138px);
-      height: clamp(44px, 12vw, 54px);
+      width: clamp(78px, 23.8vw, 97px);
+      height: clamp(31px, 8.4vw, 38px);
       background: transparent;
       border: none;
       padding: 0;
