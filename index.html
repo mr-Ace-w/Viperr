@@ -228,6 +228,18 @@
       pointer-events: none;
     }
 
+    .title-credit {
+      position: absolute;
+      right: 12px;
+      bottom: 9px;
+      font-size: 8px;
+      letter-spacing: 0.5px;
+      color: var(--nokia-black);
+      opacity: 0.78;
+      z-index: 2;
+      pointer-events: none;
+    }
+
     .title-art-wrap {
       width: 100%;
       flex: 1;
@@ -702,6 +714,123 @@
         line-height: 1.6;
       }
     }
+
+    /* Wide PC / Monitor Console Mode */
+    @media (min-width: 900px) and (min-height: 580px) {
+      .phone-frame {
+        width: min(94vw, 1020px);
+        max-width: none;
+        height: min(88dvh, 740px);
+        border-radius: 30px;
+        padding: 18px;
+      }
+
+      .phone-frame.mode-title {
+        padding: 14px;
+      }
+
+      #title-screen {
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        gap: 36px;
+        padding: 28px 36px;
+      }
+
+      .title-art-wrap {
+        flex: 1.15;
+        height: 100%;
+      }
+
+      .title-art-svg {
+        max-width: 440px;
+        width: 100%;
+      }
+
+      .menu-buttons {
+        flex: 0 0 320px;
+        width: 320px;
+        max-width: 320px;
+        gap: 15px;
+        margin-bottom: 0;
+      }
+
+      .pixel-btn {
+        font-size: 18px;
+        padding: 17px 18px;
+      }
+
+      #title-modal {
+        inset: 22px;
+        padding: 24px 32px;
+      }
+
+      #modal-body {
+        max-width: 520px;
+      }
+
+      #game-screen {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 18px;
+      }
+
+      .lcd-container {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: auto;
+        height: 100%;
+        max-height: none;
+        padding: 12px 14px 14px 14px;
+        border-radius: 14px;
+      }
+
+      .lcd-hud {
+        height: 34px;
+        font-size: 20px;
+        padding: 0 4px 6px 4px;
+      }
+
+      .lcd-playfield-frame {
+        min-width: 0;
+        min-height: 0;
+        container-type: size;
+      }
+
+      .lcd-playfield-inner {
+        width: min(100cqw, calc(100cqh * 22 / 21));
+        height: min(100cqh, calc(100cqw * 21 / 22));
+      }
+
+      .keypad-deck {
+        flex: 0 0 236px;
+        width: 236px;
+        height: 100%;
+        justify-content: center;
+        gap: 26px;
+        padding: 16px 10px;
+        background: rgba(255, 255, 255, 0.025);
+        border-radius: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.07);
+      }
+
+      .dpad-grid {
+        grid-template-columns: repeat(3, 64px);
+        grid-template-rows: repeat(3, 60px);
+        gap: 4px;
+        margin: 0;
+      }
+
+      .bottom-actions {
+        justify-content: center;
+        gap: 14px;
+      }
+
+      .pill-btn {
+        width: 94px;
+        height: 38px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -750,6 +879,8 @@
           <span>RECORDS</span>
         </button>
       </div>
+
+      <div class="title-credit">made by Vynnytskyy</div>
 
       <!-- Settings / High Scores Modal inside Title Screen -->
       <div id="title-modal">
