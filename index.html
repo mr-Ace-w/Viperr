@@ -407,10 +407,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 10px;
       text-align: center;
       z-index: 10;
-      gap: 12px;
+      gap: 9px;
     }
 
     .lcd-overlay.active {
@@ -437,11 +437,18 @@
       color: var(--nokia-green);
       border: 2px solid var(--nokia-black);
       font-family: 'Press Start 2P', monospace;
-      font-size: clamp(11px, 3.3vw, 13px);
-      padding: 11px 14px;
+      font-size: clamp(10px, 3vw, 12px);
+      padding: 9px 12px;
       cursor: pointer;
-      width: 85%;
+      width: 86%;
       max-width: 230px;
+    }
+
+    .overlay-btn.revive-btn {
+      background-color: var(--nokia-black);
+      color: var(--nokia-green);
+      border: 2px solid var(--nokia-black);
+      box-shadow: 0 0 0 2px var(--nokia-green), 0 0 0 4px var(--nokia-black);
     }
 
     .overlay-btn.secondary {
@@ -918,8 +925,18 @@
               <div class="overlay-stats" id="gameover-stats">
                 SCORE: 0000<br>BEST: 0000
               </div>
-              <button class="overlay-btn" onclick="startGame()">PLAY AGAIN</button>
-              <button class="overlay-btn secondary" onclick="goHome()">MENU</button>
+              <div id="gameover-actions" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 9px;">
+                <button class="overlay-btn revive-btn" id="btn-revive-mono" onclick="startRevivePayment()">REVIVE (1 UAH)</button>
+                <button class="overlay-btn" onclick="startGame()">PLAY AGAIN</button>
+                <button class="overlay-btn secondary" onclick="goHome()">MENU</button>
+              </div>
+              <div id="revive-confirm-box" style="width: 100%; display: none; flex-direction: column; align-items: center; gap: 9px;">
+                <div class="overlay-stats" style="font-size: 10px; line-height: 1.6;">
+                  PAID 1 UAH?<br>TAP TO CONTINUE!
+                </div>
+                <button class="overlay-btn" onclick="reviveGame()">CONTINUE</button>
+                <button class="overlay-btn secondary" onclick="cancelRevivePrompt()">BACK</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1418,6 +1435,7 @@
     function goHome() {
       sfx.key();
       stopLoops();
+      resetReviveUI();
       isRunning = false;
       isPaused = false;
       isCrashing = false;
@@ -1435,9 +1453,111 @@
       crashTimer = null;
     }
 
+    const MONO_JAR_URL = 'https://send.monobank.ua/jar/9Trn2ZqQ9g';
+
+    function startRevivePayment() {
+      sfx.key();
+      window.open(MONO_JAR_URL, '_blank', 'noopener,noreferrer');
+      document.getElementById('gameover-actions').style.display = 'none';
+      document.getElementById('revive-confirm-box').style.display = 'flex';
+    }
+
+    function resetReviveUI() {
+      document.getElementById('revive-confirm-box').style.display = 'none';
+      document.getElementById('gameover-actions').style.display = 'flex';
+    }
+
+    function cancelRevivePrompt() {
+      sfx.key();
+      resetReviveUI();
+    }
+
+    function findSafeReviveDir() {
+      const head = snake[0];
+      const candidates = [
+        { x: 0, y: -1 },
+        { x: 0, y: 1 },
+        { x: -1, y: 0 },
+        { x: 1, y: 0 }
+      ].filter(d => !(d.x === -dir.x && d.y === -dir.y));
+
+      let bestDir = null;
+      let bestFree = 0;
+
+      for (const d of candidates) {
+        let free = 0;
+        for (let step = 1; step <= 4; step++) {
+          const cx = head.x + d.x * step;
+          const cy = head.y + d.y * step;
+          if (cx < 0 || cx >= GRID_COLS || cy < 0 || cy >= GRID_ROWS) break;
+          if (snake.some((s, idx) => idx < snake.length - 1 && s.x === cx && s.y === cy)) break;
+          free++;
+        }
+        if (free > bestFree) {
+          bestFree = free;
+          bestDir = d;
+        }
+      }
+      return bestFree >= 2 ? bestDir : null;
+    }
+
+    function rebuildSafeSnake(targetLen) {
+      const safe = [];
+      let x = 12;
+      let y = Math.floor(GRID_ROWS / 2);
+      let stepX = -1;
+
+      for (let i = 0; i < targetLen; i++) {
+        safe.push({ x, y });
+        if (x + stepX < 1 || x + stepX >= GRID_COLS - 1) {
+          y = (y + 1 < GRID_ROWS - 1) ? y + 1 : y - 1;
+          stepX = -stepX;
+        } else {
+          x += stepX;
+        }
+      }
+      return safe;
+    }
+
+    function reviveGame() {
+      sfx.bonusEat();
+      stopLoops();
+      resetReviveUI();
+      gameoverOverlay.classList.remove('active');
+
+      const safeDir = findSafeReviveDir();
+      if (safeDir) {
+        dir = safeDir;
+      } else {
+        snake = rebuildSafeSnake(snake.length);
+        dir = { x: 1, y: 0 };
+        digests = [];
+      }
+
+      if (snake.some(s => s.x === food.x && s.y === food.y)) {
+        spawnFood();
+      }
+
+      inputQueue = [];
+      crashVisible = true;
+      isCrashing = false;
+      isRunning = true;
+      isPaused = true;
+
+      updateHUD();
+      drawScene();
+
+      document.getElementById('pause-stats').textContent = `REVIVED! SCORE: ${String(score).padStart(4, '0')}`;
+      pauseOverlay.classList.add('active');
+
+      const intervalMs = SPEED_LEVELS[settings.level] || 140;
+      tickTimer = setInterval(gameTick, intervalMs);
+    }
+
     function startGame() {
       sfx.key();
       stopLoops();
+      resetReviveUI();
 
       phoneFrame.classList.remove('mode-title');
       titleScreen.style.display = 'none';
