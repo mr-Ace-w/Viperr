@@ -1,0 +1,18 @@
+name = "viperr-payments"
+main = "payments/worker.mjs"
+compatibility_date = "2026-01-01"
+
+[vars]
+PAYMENT_MODE = "test"
+
+[build]
+command = "node payments/build.mjs"
+
+[assets]
+directory = ".viperr-assets"
+run_worker_first = ["/api/revive/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "viperr-payments"
+database_id = "9e07598e-b2e8-423e-b92b-7bd58175c4f7"

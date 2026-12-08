@@ -1,9 +1,8 @@
-const CACHE_NAME = 'viperr-offline-v1';
+const CACHE_NAME = 'viperr-offline-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.json',
-  './icon.jpg'
+  './manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
@@ -28,6 +27,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+  if (url.pathname.endsWith('/api/revive/config')) return;
   const isSameOrigin = url.origin === self.location.origin;
   const isFont =
     url.hostname === 'fonts.googleapis.com' ||
