@@ -1456,6 +1456,9 @@
       crashTimer = null;
     }
 
+    const reviveApi = location.origin === 'https://mr-ace-w.github.io'
+      ? 'https://viperr-payments.illiavun11.workers.dev/api/revive'
+      : './api/revive';
     const reviveBox = document.getElementById('revive-box');
     const revivePay = document.getElementById('revive-pay');
     const reviveLink = document.getElementById('revive-link');
@@ -1474,7 +1477,7 @@
       const attempt = {};
       reviveAttempt = attempt;
       try {
-        const response = await fetch('./api/revive/config', { cache: 'no-store' });
+        const response = await fetch(reviveApi + '/config', { cache: 'no-store' });
         const config = await response.json();
         if (reviveAttempt !== attempt || config.enabled !== true) return;
         revivePay.hidden = false;
@@ -1492,7 +1495,7 @@
       const attempt = reviveAttempt;
       revivePay.disabled = true;
       try {
-        const response = await fetch('./api/revive/create', { method: 'POST' });
+        const response = await fetch(reviveApi + '/create', { method: 'POST' });
         const result = await response.json();
         if (!response.ok || !result.id || !result.checkout) throw new Error();
         if (reviveAttempt !== attempt) return;
@@ -1514,7 +1517,7 @@
       if (!attempt?.id || reviveCheck.disabled) return;
       reviveCheck.disabled = true;
       try {
-        const response = await fetch('./api/revive/claim', {
+        const response = await fetch(reviveApi + '/claim', {
           method: 'POST',
           headers: { 'X-Revive-Id': attempt.id }
         });
